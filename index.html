@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Protein Analysis Tool</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Floating Particles -->
+    <div class="floating-particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <header class="header">
+        <div class="container">
+            <h1 class="header__title glow-text">Protein Analysis Tool</h1>
+            <nav class="header__nav">
+                <button class="btn btn--secondary pulse" id="homeTab" onclick="showPage('home')">Home</button>
+                <button class="btn btn--outline" id="mutationTab" onclick="showPage('mutation')">Mutation Simulation</button>
+                <button class="btn btn--outline" id="aminoGuideTab" onclick="showPage('aminoGuide')">Amino Acid Guide</button>
+                <button class="btn btn--outline" id="methodologyTab" onclick="showPage('methodology')">Methodology</button>
+                <button class="btn btn--outline" id="aboutTab" onclick="showPage('about')">About</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Home/Analysis Page -->
+        <div id="homePage" class="page">
+            <div class="intro-section pulse">
+                <h2>Protein Sequence Analysis</h2>
+                <p>Enter a protein sequence to analyze its properties, composition, and secondary structure using single-letter amino acid codes.</p>
+            </div>
+
+            <div class="analysis-form">
+                <div class="form-group">
+                    <label class="form-label" for="proteinSequence">Protein Sequence</label>
+                    <textarea 
+                        id="proteinSequence" 
+                        class="form-control sequence-input" 
+                        rows="6" 
+                        placeholder="Enter your protein sequence here..."
+                        maxlength="10000"
+                    ></textarea>
+                    <div id="sequenceValidation" class="validation-feedback"></div>
+                </div>
+
+                <div class="example-sequences">
+                    <label class="form-label">Example Sequences:</label>
+                    <div class="example-buttons">
+                        <button class="btn btn--sm btn--outline tooltip" data-tooltip="Human insulin protein" onclick="loadExample('insulin', this)">Insulin</button>
+                        <button class="btn btn--sm btn--outline tooltip" data-tooltip="Antimicrobial enzyme" onclick="loadExample('lysozyme', this)">Lysozyme</button>
+                        <button class="btn btn--sm btn--outline tooltip" data-tooltip="Oxygen transport protein" onclick="loadExample('hemoglobin', this)">Hemoglobin α</button>
+                        <button class="btn btn--sm btn--outline tooltip" data-tooltip="Electron transport protein" onclick="loadExample('cytochrome', this)">Cytochrome C</button>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button id="analyzeBtn" class="btn btn--primary btn--lg rainbow-border" onclick="analyzeProtein()">Analyze Protein</button>
+                    <button class="btn btn--outline" onclick="clearSequence()">Clear</button>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div id="resultsSection" class="results-section hidden">
+                <div class="results-header">
+                    <h2>Analysis Results</h2>
+                </div>
+
+                <!-- Protein Properties -->
+                <div class="card pulse">
+                    <div class="card__header">
+                        <h3>Protein Properties</h3>
+                    </div>
+                    <div class="card__body">
+                        <div id="proteinProperties" class="properties-grid"></div>
+                    </div>
+                </div>
+
+                <!-- Amino Acid Composition -->
+                <div class="card pulse">
+                    <div class="card__header">
+                        <h3>Amino Acid Composition</h3>
+                    </div>
+                    <div class="card__body">
+                        <div class="chart-container">
+                            <canvas id="compositionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Secondary Structure -->
+                <div class="card pulse">
+                    <div class="card__header">
+                        <h3>Secondary Structure Prediction</h3>
+                    </div>
+                    <div class="card__body">
+                        <div id="secondaryStructureInfo" class="structure-info"></div>
+                        <div class="chart-container">
+                            <canvas id="structurePieChart"></canvas>
+                        </div>
+                        <div class="structure-visualization">
+                            <h4>Structure Along Sequence:</h4>
+                            <div id="structureBar" class="structure-bar rainbow-border"></div>
+                            <div class="structure-legend">
+                                <div class="legend-item tooltip" data-tooltip="Alpha helix structure"><span class="legend-color helix"></span> Helix (H)</div>
+                                <div class="legend-item tooltip" data-tooltip="Beta sheet structure"><span class="legend-color sheet"></span> Sheet (E)</div>
+                                <div class="legend-item tooltip" data-tooltip="Random coil structure"><span class="legend-color coil"></span> Coil (C)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Amino Acid Guide Page -->
+        <div id="aminoGuidePage" class="page hidden">
+            <div class="intro-section pulse">
+                <h2>Interactive Amino Acid Reference Guide</h2>
+                <p>Explore the 20 standard amino acids, their properties, and chemical characteristics. Click on any amino acid to learn more about its structure and role in proteins.</p>
+            </div>
+
+            <div class="amino-acid-grid">
+                <!-- Amino acid cards will be populated by JavaScript -->
+            </div>
+
+            <div class="amino-acid-categories">
+                <div class="card pulse">
+                    <div class="card__header">
+                        <h3>Property Categories</h3>
+                    </div>
+                    <div class="card__body">
+                        <div class="category-legend">
+                            <div class="legend-item">
+                                <span class="legend-color nonpolar"></span>
+                                <span>Nonpolar/Hydrophobic</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color polar"></span>
+                                <span>Polar/Hydrophilic</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color positive"></span>
+                                <span>Positively Charged</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color negative"></span>
+                                <span>Negatively Charged</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Methodology Page -->
+        <div id="methodologyPage" class="page hidden">
+            <div class="intro-section pulse">
+                <h2>Scientific Methodology &amp; Algorithms</h2>
+                <p>Understanding the computational methods and scientific principles behind protein analysis predictions.</p>
+            </div>
+
+            <div class="methodology-sections">
+                <div class="card pulse">
+                    <div class="card__header">
+                        <h3>Molecular Weight Calculation</h3>
+                    </div>
+                    <div class="card__body">
+                        <p><strong>Method:</strong> Precise calculation using individual amino acid molecular weights with peptide bond formation correction.</p>
+                        <p><strong>Formula:</strong> MW = Σ(amino acid weights) - (n-1) × 18.015 Da</p>
+                        <p><strong>Details:</strong> Each peptide bond formation removes one water molecule (18.015 Da). The calculation accounts for all 20 standard amino acids with their exact molecular weights.</p>
+                        <div class="methodology-image">
+                            <img src="https://pplx-res.cloudinary.com/image/upload/v1755413856/pplx_project_search_images/c73bbe687f2709e10a87ded6370751ae432f8857.png" alt="Protein sequencing methodology" style="max-width: 100%; border-radius: 8px; margin: 16px 0;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card pulse">
+                    <div class="card__header">
+                        <h3>Isoelectric Point (pI) Prediction</h3>
+                    </div>
+                    <div class="card__body">
+                        <p><strong>Method:</strong> Henderson-Hasselbalch equation based on ionizable amino acid residues.</p>
+                        <p><strong>Principle:</strong> pI is the pH where the protein has no net charge. Calculated by considering pKa values of acidic (Asp, Glu) and basic (Lys, Arg, His) residues.</p>
+                        <p><strong>Limitations:</strong> Simplified model that doesn't account for local electrostatic effects or protein folding.</p>
+                    </div>
+                </div>
+
+                <div class="card pulse">
+                    <div class="card__header">
+                        <h3>GRAVY Score Calculation</h3>
+                    </div>
+                    <div class="card__body">
+                        <p><strong>Method:</strong> Grand Average of Hydropathy using Kyte-Doolittle hydrophobicity scale.</p>
+                        <p><strong>Formula:</strong> GRAVY = Σ(hydrophobicity values) / sequence length</p>
+                        <p><strong>Interpretation:</strong> Positive values indicate hydrophobic proteins, negative values indicate hydrophilic proteins. Range: -4.5 to +4.5</p>
+                    </div>
+                </div>
+
+                <div class="card pulse">
+                    <div class="card__header">
+                        <h3>Secondary Structure Prediction</h3>
+                    </div>
+                    <div class="card__body">
+                        <p><strong>Method:</strong> Chou-Fasman algorithm using statistical propensity values.</p>
+                        <p><strong>Approach:</strong> Each amino acid has known tendencies to form α-helices or β-sheets based on analysis of known protein structures.</p>
+                        <p><strong>Window Size:</strong> 6-residue sliding window for local structure context.</p>
+                        <p><strong>Accuracy:</strong> ~60-65% for simple predictions. Modern methods use machine learning for higher accuracy.</p>
+                        <div class="methodology-image">
+                            <img src="https://pplx-res.cloudinary.com/image/upload/v1760356113/pplx_project_search_images/afdaf20a405b889b360924d23676c34ae1e99659.png" alt="Protein feature analysis workflow" style="max-width: 100%; border-radius: 8px; margin: 16px 0;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card pulse">
+                    <div class="card__header">
+                        <h3>Machine Learning Approaches</h3>
+                    </div>
+                    <div class="card__body">
+                        <p><strong>Advanced Methods:</strong> Modern protein analysis increasingly uses machine learning models for improved predictions.</p>
+                        <div class="methodology-image">
+                            <img src="https://pplx-res.cloudinary.com/image/upload/v1759228645/pplx_project_search_images/09ab00ad253d7598af35b4dbb6bef6c90dee51fd.png" alt="Machine learning protein analysis" style="max-width: 100%; border-radius: 8px; margin: 16px 0;">
+                        </div>
+                        <p><strong>Features:</strong> Position-specific scoring matrices, physicochemical properties, and sequence context windows.</p>
+                        <p><strong>Applications:</strong> Backbone angle prediction, codon optimization, and structural classification.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- About Page -->
+        <div id="aboutPage" class="page hidden">
+            <div class="intro-section pulse">
+                <h2>About the Protein Analysis Educational Tool</h2>
+                <p>A comprehensive educational resource for learning protein biochemistry, sequence analysis, and bioinformatics fundamentals.</p>
+            </div>
+
+            <div class="about-sections">
+                <div class="card pulse">
+                    <div class="card__header">
+                        <h3>Application Purpose</h3>
+                    </div>
+                    <div class="card__body">
+                        <p>This tool is designed to help students, researchers, and educators understand:</p>
+                        <ul>
+                            <li><strong>Amino Acid Properties:</strong> Learn the characteristics and classifications of all 20 standard amino acids</li>
+                            <li><strong>Protein Sequence Analysis:</strong> Understand how sequence determines protein properties</li>
+                            <li><strong>Mutation Impact:</strong> Explore how single amino acid changes affect protein characteristics</li>
+                            <li><strong>Bioinformatics Methods:</strong> Learn computational approaches to protein analysis</li>
+                            <li><strong>Structure-Function Relationships:</strong> Understand the connection between sequence and structure</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card pulse">
+                    <div class="card__header">
+                        <h3>Protein Structure Hierarchy</h3>
+                    </div>
+                    <div class="card__body">
+                        <div class="structure-hierarchy">
+                            <div class="hierarchy-level" style="background: var(--color-bg-1); border-left: 4px solid #8B6F47;">
+                                <h4>Primary Structure</h4>
+                                <p>Linear sequence of amino acids connected by peptide bonds. This is the fundamental level that determines all higher-order structures.</p>
+                            </div>
+                            <div class="hierarchy-level" style="background: var(--color-bg-2); border-left: 4px solid #A67C52;">
+                                <h4>Secondary Structure</h4>
+                                <p>Local folding patterns including α-helices, β-sheets, and turns. Stabilized by hydrogen bonds between backbone atoms.</p>
+                            </div>
+                            <div class="hierarchy-level" style="background: var(--color-bg-3); border-left: 4px solid #D4A574;">
+                                <h4>Tertiary Structure</h4>
+                                <p>Overall 3D structure of a single protein chain. Stabilized by various interactions including disulfide bonds, hydrophobic interactions, and ionic bonds.</p>
+                            </div>
+                            <div class="hierarchy-level" style="background: var(--color-bg-4); border-left: 4px solid #C17B5A;">
+                                <h4>Quaternary Structure</h4>
+                                <p>Assembly of multiple protein subunits into functional complexes. Important for many enzymes and structural proteins.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card pulse">
+                    <div class="card__header">
+                        <h3>Educational Applications</h3>
+                    </div>
+                    <div class="card__body">
+                        <div class="educational-grid">
+                            <div class="edu-item">
+                                <h4>🧬 Biochemistry Courses</h4>
+                                <p>Amino acid properties, protein structure, and enzyme function</p>
+                            </div>
+                            <div class="edu-item">
+                                <h4>🔬 Molecular Biology</h4>
+                                <p>Gene expression, protein synthesis, and mutation analysis</p>
+                            </div>
+                            <div class="edu-item">
+                                <h4>💻 Bioinformatics</h4>
+                                <p>Sequence analysis, computational methods, and prediction algorithms</p>
+                            </div>
+                            <div class="edu-item">
+                                <h4>🧪 Research Training</h4>
+                                <p>Hypothesis generation, experimental design, and data interpretation</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card pulse">
+                    <div class="card__header">
+                        <h3>Important Limitations &amp; Disclaimers</h3>
+                    </div>
+                    <div class="card__body">
+                        <div class="limitations-section">
+                            <h4 style="color: var(--warm-muted-red); margin-bottom: 16px;">⚠️ Scientific Limitations</h4>
+                            <ul>
+                                <li><strong>Theoretical Predictions:</strong> All analyses are based on amino acid sequence only and may not reflect actual protein behavior</li>
+                                <li><strong>Simplified Models:</strong> Real proteins are influenced by environmental conditions, post-translational modifications, and complex folding</li>
+                                <li><strong>Secondary Structure:</strong> Predictions are simplified and may not accurately represent actual 3D structure</li>
+                                <li><strong>Mutation Analysis:</strong> Impact assessments are based on physicochemical properties and don't consider structural context</li>
+                                <li><strong>Environmental Factors:</strong> pH, temperature, ionic strength, and cofactors significantly affect protein properties</li>
+                            </ul>
+                            
+                            <h4 style="color: var(--warm-accent-brown); margin: 24px 0 16px 0;">🎓 Educational Use Only</h4>
+                            <ul>
+                                <li><strong>Learning Tool:</strong> This application is designed for educational purposes and scientific literacy</li>
+                                <li><strong>Not for Clinical Use:</strong> Do not use for medical diagnosis, treatment decisions, or clinical applications</li>
+                                <li><strong>Academic Context:</strong> Best used in conjunction with textbooks, lectures, and laboratory experiences</li>
+                                <li><strong>Continuous Learning:</strong> Protein science is rapidly evolving - always consult current literature</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mutation Page -->
+        <div id="mutationPage" class="page hidden">
+            <div class="intro-section pulse">
+                <h2>Mutation Simulation</h2>
+                <p>Simulate point mutations and compare the properties of original and mutated proteins to understand how changes affect protein characteristics.</p>
+            </div>
+
+            <div class="mutation-form">
+                <div class="form-group">
+                    <label class="form-label" for="originalSequence">Original Protein Sequence</label>
+                    <textarea 
+                        id="originalSequence" 
+                        class="form-control sequence-input" 
+                        rows="4" 
+                        placeholder="Enter the original protein sequence..."
+                    ></textarea>
+                </div>
+
+                <div class="mutation-params">
+                    <div class="form-group">
+                        <label class="form-label" for="mutationPosition">Position (1-based)</label>
+                        <input 
+                            type="number" 
+                            id="mutationPosition" 
+                            class="form-control" 
+                            min="1" 
+                            placeholder="Position to mutate"
+                        >
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="newAminoAcid">New Amino Acid</label>
+                        <select id="newAminoAcid" class="form-control">
+                            <option value="">Select amino acid...</option>
+                            <option value="A">A - Alanine</option>
+                            <option value="C">C - Cysteine</option>
+                            <option value="D">D - Aspartic acid</option>
+                            <option value="E">E - Glutamic acid</option>
+                            <option value="F">F - Phenylalanine</option>
+                            <option value="G">G - Glycine</option>
+                            <option value="H">H - Histidine</option>
+                            <option value="I">I - Isoleucine</option>
+                            <option value="K">K - Lysine</option>
+                            <option value="L">L - Leucine</option>
+                            <option value="M">M - Methionine</option>
+                            <option value="N">N - Asparagine</option>
+                            <option value="P">P - Proline</option>
+                            <option value="Q">Q - Glutamine</option>
+                            <option value="R">R - Arginine</option>
+                            <option value="S">S - Serine</option>
+                            <option value="T">T - Threonine</option>
+                            <option value="V">V - Valine</option>
+                            <option value="W">W - Tryptophan</option>
+                            <option value="Y">Y - Tyrosine</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button id="simulateBtn" class="btn btn--primary btn--lg rainbow-border" onclick="simulateMutation()">Simulate Mutation</button>
+                    <button class="btn btn--outline tooltip" data-tooltip="Use sequence from analysis page" onclick="usePreviousSequence()">Use Previous Sequence</button>
+                </div>
+            </div>
+
+            <!-- Mutation Results -->
+            <div id="mutationResults" class="results-section hidden">
+                <div class="results-header">
+                    <h2>Mutation Comparison</h2>
+                </div>
+                
+                <div class="comparison-grid">
+                    <div class="card pulse">
+                        <div class="card__header">
+                            <h3>Original Protein</h3>
+                        </div>
+                        <div class="card__body">
+                            <div id="originalProperties" class="properties-list"></div>
+                        </div>
+                    </div>
+
+                    <div class="card pulse">
+                        <div class="card__header">
+                            <h3>Mutated Protein</h3>
+                        </div>
+                        <div class="card__body">
+                            <div id="mutatedProperties" class="properties-list"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card pulse">
+                    <div class="card__header">
+                        <h3>Property Changes</h3>
+                    </div>
+                    <div class="card__body">
+                        <div id="propertyChanges" class="changes-grid"></div>
+                    </div>
+                </div>
+
+                <!-- Structure Comparison Section (dynamically added) -->
+                <!-- This will be populated by JavaScript when mutation is simulated -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading-spinner"></div>
+        <p class="glow-text">Analyzing protein...</p>
+        <p style="font-size: 14px; opacity: 0.8;">Processing amino acids and predicting structures</p>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>Educational Resource</h4>
+                    <p>Comprehensive protein analysis for learning biochemistry, molecular biology, and bioinformatics fundamentals.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Important Notice</h4>
+                    <p><strong>For Educational Use Only</strong><br>
+                    Not intended for clinical or diagnostic applications. Always consult current scientific literature and expert guidance.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Learning Objectives</h4>
+                    <ul>
+                        <li>Amino acid properties &amp; classification</li>
+                        <li>Sequence-structure relationships</li>
+                        <li>Mutation impact assessment</li>
+                        <li>Computational biology methods</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p class="glow-text">&copy; 2024 Protein Analysis Educational Tool. Built with bioinformatics algorithms for scientific education.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
