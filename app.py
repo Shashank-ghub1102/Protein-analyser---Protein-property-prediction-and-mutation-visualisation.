@@ -1,6 +1,6 @@
 # app.py
 """
-Protein Analyzer API (no FASTA)
+Protein Analyzer API 
 - Flask API that uses Biopython for protein property calculations
 - Predicts secondary structure (simplified Chou-Fasman)
 - Simulates single-residue mutations
